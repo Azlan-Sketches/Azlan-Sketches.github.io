@@ -386,6 +386,8 @@ svg {
 .logo--light .logo__mark { background: var(--yellow); color: var(--navy); }
 .logo--light .logo__mark::after { background: var(--blue); border-color: var(--navy); }
 .footer__top:hover { color: var(--yellow); }
+.footer__fb { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.footer__fb:hover { color: var(--yellow); }
 
 /* ============ Responsive ============ */
 @media (max-width: 1024px) {
