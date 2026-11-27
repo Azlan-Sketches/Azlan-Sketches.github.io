@@ -1,4 +1,4 @@
-// Your email — quote requests open in the visitor's mail app addressed to this.
+// Your email — every quote request from the form is delivered here.
 const CONTACT_EMAIL = "lionelsaquilabon@gmail.com";
 
 // Mobile menu
@@ -37,10 +37,13 @@ const io = new IntersectionObserver(
 );
 document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
-// Quote form -> opens an email draft
+// Quote form -> sent straight to Gmail via FormSubmit (no email app needed)
 const form = document.getElementById("quoteForm");
 const status = document.getElementById("formStatus");
-form.addEventListener("submit", (e) => {
+const submitBtn = form.querySelector('button[type="submit"]');
+const submitHTML = submitBtn.innerHTML;
+
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
   let valid = true;
   form.querySelectorAll("[required]").forEach((field) => {
@@ -54,13 +57,42 @@ form.addEventListener("submit", (e) => {
     return;
   }
   const d = Object.fromEntries(new FormData(form));
-  const subject = `Quotation request — ${d.industry}`;
-  const body =
-    `Name: ${d.name}\nCompany: ${d.company || "-"}\nEmail: ${d.email}\nPhone: ${d.phone || "-"}\n` +
-    `Industry: ${d.industry}\n\n${d.message}`;
-  window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  status.textContent = "Opening your email app… Thank you!";
-  status.className = "form__status ok";
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Sending…";
+  status.textContent = "";
+  status.className = "form__status";
+
+  try {
+    const res = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        _subject: `New quote request: ${d.industry} (${d.name})`,
+        _template: "table",
+        _replyto: d.email,
+        Name: d.name,
+        Company: d.company || "-",
+        Email: d.email,
+        "Phone / WhatsApp": d.phone || "-",
+        Industry: d.industry,
+        Request: d.message,
+      }),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || String(out.success) !== "true") throw new Error(out.message || "Send failed");
+
+    form.reset();
+    status.textContent = "Thank you! Your request was sent. I'll reply within one business day.";
+    status.className = "form__status ok";
+  } catch (err) {
+    status.innerHTML =
+      'Sorry, the form could not be sent. Please message me on <a href="https://wa.me/639458500455" target="_blank" rel="noopener">WhatsApp</a> or email <a href="mailto:' +
+      CONTACT_EMAIL + '">' + CONTACT_EMAIL + "</a>.";
+    status.className = "form__status err";
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = submitHTML;
+  }
 });
 
 // Industry cards pre-select the industry in the quote form
