@@ -367,6 +367,8 @@ svg {
 .form__status { font-size: .9rem; font-weight: 600; min-height: 1.2em; text-align: center; }
 .form__status.ok { color: var(--blue); }
 .form__status.err { color: #d64545; }
+.form__status a { text-decoration: underline; }
+.form button:disabled { opacity: .7; cursor: wait; transform: none; }
 
 /* ============ Footer ============ */
 .footer { background: var(--navy); color: rgba(255, 255, 255, .7); padding: 36px 0; font-size: .9rem; }
